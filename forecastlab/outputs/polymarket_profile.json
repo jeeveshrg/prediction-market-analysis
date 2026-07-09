@@ -1,0 +1,47 @@
+{
+  "columns_detected": [
+    "id",
+    "volume",
+    "liquidity",
+    "active",
+    "closed"
+  ],
+  "market": "polymarket",
+  "metrics": [
+    {
+      "metric": "market_count",
+      "notes": "Rows in Polymarket markets data.",
+      "value": 3.0
+    },
+    {
+      "metric": "closed_count",
+      "notes": "Closed markets, not necessarily resolved.",
+      "value": 2.0
+    },
+    {
+      "metric": "open_or_active_count",
+      "notes": "Rows not marked closed.",
+      "value": 1.0
+    },
+    {
+      "metric": "total_volume",
+      "notes": "Sum of available volume field.",
+      "value": 452000.0
+    },
+    {
+      "metric": "median_volume",
+      "notes": "Median available volume field.",
+      "value": 120000.0
+    },
+    {
+      "metric": "median_liquidity",
+      "notes": "Median current liquidity field.",
+      "value": 18000.0
+    }
+  ],
+  "sample_mode": true,
+  "warnings": [
+    "Category distribution is exported only when a category column exists.",
+    "Closed markets are not automatically equivalent to resolved markets."
+  ]
+}

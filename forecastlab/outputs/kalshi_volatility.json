@@ -1,0 +1,51 @@
+{
+  "market": "kalshi",
+  "markets_analyzed": 3,
+  "sample_mode": true,
+  "top_movers": [
+    {
+      "first_price": 71,
+      "largest_abs_swing": 28.0,
+      "last_price": 37,
+      "max_price": 71,
+      "mean_price": 50.33,
+      "min_price": 37,
+      "net_change": -34,
+      "observations": 3,
+      "price_range": 34,
+      "ticker": "SAMPLE-MACRO-1",
+      "volatility": 15.56
+    },
+    {
+      "first_price": 52,
+      "largest_abs_swing": 15.0,
+      "last_price": 79,
+      "max_price": 79,
+      "mean_price": 65.0,
+      "min_price": 52,
+      "net_change": 27,
+      "observations": 3,
+      "price_range": 27,
+      "ticker": "SAMPLE-POLICY-1",
+      "volatility": 2.12
+    },
+    {
+      "first_price": 18,
+      "largest_abs_swing": 6.0,
+      "last_price": 24,
+      "max_price": 24,
+      "mean_price": 21.0,
+      "min_price": 18,
+      "net_change": 6,
+      "observations": 2,
+      "price_range": 6,
+      "ticker": "SAMPLE-WEATHER-1",
+      "volatility": 0.0
+    }
+  ],
+  "trade_observations": 8,
+  "warnings": [
+    "Volatility is computed from observed trade prices, not full quote-book snapshots.",
+    "Sparse markets may show low volatility because they have few observed trades."
+  ]
+}

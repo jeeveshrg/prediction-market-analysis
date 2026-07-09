@@ -1,0 +1,39 @@
+{
+  "fairness_warnings": [
+    "Liquidity, volume, and resolution fields are not semantically identical across exchanges.",
+    "Do not infer forecast quality from raw market counts.",
+    "Calibration comparisons require comparable resolved outcome mappings and probability snapshots."
+  ],
+  "metrics": [
+    {
+      "comparison_validity": "directional",
+      "kalshi": 3.0,
+      "metric": "market_count",
+      "notes": "Counts use market-row definitions native to each dataset.",
+      "polymarket": 3.0
+    },
+    {
+      "comparison_validity": "limited",
+      "kalshi": 47000.0,
+      "metric": "total_native_volume",
+      "notes": "Kalshi volume is contracts; Polymarket volume is generally USD. Do not compare as equal units.",
+      "polymarket": 279000.0
+    },
+    {
+      "comparison_validity": "limited",
+      "kalshi": 15000.0,
+      "metric": "median_native_volume",
+      "notes": "Distribution shape is useful; absolute units differ.",
+      "polymarket": 88000.0
+    },
+    {
+      "comparison_validity": "limited",
+      "kalshi": 2.0,
+      "metric": "closed_or_finalized_count",
+      "notes": "Kalshi finalized is closer to resolution; Polymarket closed may not prove resolved outcome encoding.",
+      "polymarket": 2.0
+    }
+  ],
+  "project": "ExchangeLens",
+  "sample_mode": true
+}

@@ -49,6 +49,24 @@ make analyze
 
 This opens an interactive menu to select which analysis to run. You can run all analyses or select a specific one. Output files (PNG, PDF, CSV, JSON) are saved to `output/`.
 
+### ForecastLab and ExchangeLens
+
+This repository also includes a research-only analytics layer under `forecastlab/`:
+
+- ForecastLab: Kalshi calibration, volatility, and frontend-ready summary exports.
+- ExchangeLens: Kalshi vs Polymarket comparison summaries with fairness warnings.
+
+Run the V1 pipelines without downloading the full dataset:
+
+```bash
+uv run python forecastlab/analysis/kalshi_calibration.py --sample
+uv run python forecastlab/analysis/kalshi_volatility.py --sample
+uv run python forecastlab/analysis/polymarket_profile.py --sample
+uv run python forecastlab/analysis/exchange_comparison.py --sample
+```
+
+Outputs are written to `forecastlab/outputs/`, with compact frontend JSON in `forecastlab/frontend_data/`. See `forecastlab/README.md` for real-data commands and limitations.
+
 ### Packaging Data
 
 To compress the data directory for storage/distribution:
