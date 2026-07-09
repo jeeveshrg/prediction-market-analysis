@@ -32,6 +32,13 @@
       "metric": "closed_or_finalized_count",
       "notes": "Kalshi finalized is closer to resolution; Polymarket closed may not prove resolved outcome encoding.",
       "polymarket": 2.0
+    },
+    {
+      "comparison_validity": "directional",
+      "kalshi": 2.0,
+      "metric": "resolved_outcome_encoded_count",
+      "notes": "Kalshi uses explicit yes/no result; Polymarket count is inferred from terminal-looking outcome_prices.",
+      "polymarket": 2.0
     }
   ],
   "project": "ExchangeLens",

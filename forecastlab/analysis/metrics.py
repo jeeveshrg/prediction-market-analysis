@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import json
+
 import pandas as pd
 
 
@@ -43,3 +45,20 @@ def calibration_table(df: pd.DataFrame) -> pd.DataFrame:
     )
     grouped["bucket"] = grouped["bucket_low"].map(lambda value: f"{int(value)}-{int(value) + 10}%")
     return grouped[["bucket", "bucket_low", "count", "mean_probability", "actual_rate"]]
+
+
+def encoded_resolution_status(outcome_prices: object) -> str:
+    """Infer whether binary Polymarket outcome prices encode a terminal result."""
+    if outcome_prices is None:
+        return "invalid"
+    try:
+        prices = json.loads(outcome_prices) if isinstance(outcome_prices, str) else outcome_prices
+        if not isinstance(prices, list) or len(prices) != 2:
+            return "invalid"
+        first, second = float(prices[0]), float(prices[1])
+    except (TypeError, ValueError, json.JSONDecodeError):
+        return "invalid"
+
+    if (first > 0.99 and second < 0.01) or (first < 0.01 and second > 0.99):
+        return "resolved"
+    return "unresolved"

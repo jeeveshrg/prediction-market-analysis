@@ -18,6 +18,7 @@ if __package__ in (None, ""):
 
 from forecastlab.analysis.data_paths import parquet_files, resolve_paths
 from forecastlab.analysis.export import dataframe_records, write_csv, write_json
+from forecastlab.analysis.metrics import encoded_resolution_status
 from forecastlab.analysis.validation import ForecastLabDataError, optional_columns, require_files
 
 
@@ -28,6 +29,7 @@ def sample_markets() -> pd.DataFrame:
             {
                 "id": "pm1",
                 "question": "Will policy pass?",
+                "outcome_prices": '["1", "0"]',
                 "volume": 120000.0,
                 "liquidity": 18000.0,
                 "active": False,
@@ -36,6 +38,7 @@ def sample_markets() -> pd.DataFrame:
             {
                 "id": "pm2",
                 "question": "Will inflation fall?",
+                "outcome_prices": '["0.42", "0.58"]',
                 "volume": 82000.0,
                 "liquidity": 9000.0,
                 "active": True,
@@ -44,6 +47,7 @@ def sample_markets() -> pd.DataFrame:
             {
                 "id": "pm3",
                 "question": "Will team win?",
+                "outcome_prices": '["0", "1"]',
                 "volume": 250000.0,
                 "liquidity": 44000.0,
                 "active": False,
@@ -69,7 +73,8 @@ def compute_profile(markets: pd.DataFrame) -> tuple[pd.DataFrame, dict[str, obje
         raise ForecastLabDataError("Polymarket markets table is empty.")
 
     present = optional_columns(
-        markets, ["id", "volume", "liquidity", "active", "closed", "category", "end_date", "created_at"]
+        markets,
+        ["id", "volume", "liquidity", "active", "closed", "category", "outcome_prices", "end_date", "created_at"],
     )
     profile_rows = [{"metric": "market_count", "value": int(len(markets)), "notes": "Rows in Polymarket markets data."}]
 
@@ -100,6 +105,29 @@ def compute_profile(markets: pd.DataFrame) -> tuple[pd.DataFrame, dict[str, obje
                 "metric": "median_liquidity",
                 "value": float(liquidity.median()),
                 "notes": "Median current liquidity field.",
+            }
+        )
+    if "outcome_prices" in markets.columns:
+        resolution_status = markets["outcome_prices"].map(encoded_resolution_status)
+        profile_rows.append(
+            {
+                "metric": "resolved_price_encoded_count",
+                "value": int((resolution_status == "resolved").sum()),
+                "notes": "Binary outcome_prices rows with one side near 1 and the other near 0.",
+            }
+        )
+        profile_rows.append(
+            {
+                "metric": "unresolved_price_encoded_count",
+                "value": int((resolution_status == "unresolved").sum()),
+                "notes": "Rows with parseable binary outcome prices that do not encode terminal resolution.",
+            }
+        )
+        profile_rows.append(
+            {
+                "metric": "invalid_outcome_price_count",
+                "value": int((resolution_status == "invalid").sum()),
+                "notes": "Rows where outcome_prices cannot be parsed as a binary price array.",
             }
         )
     if "category" in markets.columns:

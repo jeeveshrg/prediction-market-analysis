@@ -4,7 +4,8 @@
     "volume",
     "liquidity",
     "active",
-    "closed"
+    "closed",
+    "outcome_prices"
   ],
   "market": "polymarket",
   "metrics": [
@@ -37,6 +38,21 @@
       "metric": "median_liquidity",
       "notes": "Median current liquidity field.",
       "value": 18000.0
+    },
+    {
+      "metric": "resolved_price_encoded_count",
+      "notes": "Binary outcome_prices rows with one side near 1 and the other near 0.",
+      "value": 2.0
+    },
+    {
+      "metric": "unresolved_price_encoded_count",
+      "notes": "Rows with parseable binary outcome prices that do not encode terminal resolution.",
+      "value": 1.0
+    },
+    {
+      "metric": "invalid_outcome_price_count",
+      "notes": "Rows where outcome_prices cannot be parsed as a binary price array.",
+      "value": 0.0
     }
   ],
   "sample_mode": true,

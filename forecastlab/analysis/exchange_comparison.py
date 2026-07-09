@@ -18,6 +18,7 @@ if __package__ in (None, ""):
 
 from forecastlab.analysis.data_paths import parquet_files, resolve_paths
 from forecastlab.analysis.export import dataframe_records, write_csv, write_json
+from forecastlab.analysis.metrics import encoded_resolution_status
 from forecastlab.analysis.validation import ForecastLabDataError, require_files
 
 
@@ -32,9 +33,30 @@ def sample_data() -> tuple[pd.DataFrame, pd.DataFrame]:
     )
     polymarket = pd.DataFrame(
         [
-            {"id": "P1", "closed": True, "active": False, "volume": 150000.0, "liquidity": 26000.0},
-            {"id": "P2", "closed": False, "active": True, "volume": 41000.0, "liquidity": 7000.0},
-            {"id": "P3", "closed": True, "active": False, "volume": 88000.0, "liquidity": 11000.0},
+            {
+                "id": "P1",
+                "closed": True,
+                "active": False,
+                "outcome_prices": '["1", "0"]',
+                "volume": 150000.0,
+                "liquidity": 26000.0,
+            },
+            {
+                "id": "P2",
+                "closed": False,
+                "active": True,
+                "outcome_prices": '["0.44", "0.56"]',
+                "volume": 41000.0,
+                "liquidity": 7000.0,
+            },
+            {
+                "id": "P3",
+                "closed": True,
+                "active": False,
+                "outcome_prices": '["0", "1"]',
+                "volume": 88000.0,
+                "liquidity": 11000.0,
+            },
         ]
     )
     return kalshi, polymarket
@@ -95,6 +117,20 @@ def _metric_rows(kalshi: pd.DataFrame, polymarket: pd.DataFrame) -> list[dict[st
                 "polymarket": polymarket_closed,
                 "comparison_validity": "limited",
                 "notes": "Kalshi finalized is closer to resolution; Polymarket closed may not prove resolved outcome encoding.",
+            }
+        )
+    if "result" in kalshi.columns and "outcome_prices" in polymarket.columns:
+        kalshi_resolved = int(kalshi["result"].isin(["yes", "no"]).sum())
+        polymarket_price_resolved = int(
+            (polymarket["outcome_prices"].map(encoded_resolution_status) == "resolved").sum()
+        )
+        rows.append(
+            {
+                "metric": "resolved_outcome_encoded_count",
+                "kalshi": kalshi_resolved,
+                "polymarket": polymarket_price_resolved,
+                "comparison_validity": "directional",
+                "notes": "Kalshi uses explicit yes/no result; Polymarket count is inferred from terminal-looking outcome_prices.",
             }
         )
     return rows
