@@ -1,0 +1,54 @@
+@import "tailwindcss";
+
+/*
+ * ForecastLab / ExchangeLens design tokens.
+ * Print-like light surface, hairline rules, one working accent.
+ * Entity colors (Kalshi blue, Polymarket sienna) are data ink only,
+ * validated for CVD separation against the paper surface.
+ */
+@theme {
+  --color-paper: #fcfcfb;
+  --color-ink: #151514;
+  --color-ink-2: #5c5b57;
+  --color-ink-3: #8a8985;
+  --color-rule: #e3e2de;
+  --color-rule-strong: #c9c8c3;
+  --color-signal: #1f4fa3;
+  --color-kalshi: #1f4fa3;
+  --color-polymarket: #b0532a;
+  --color-good: #2e6b4f;
+  --color-caution: #8a6116;
+  --color-caution-bg: #faf6ec;
+  --color-alert: #9b3b30;
+  --color-alert-bg: #faf0ee;
+  --color-info-bg: #f2f4f9;
+
+  --font-sans: -apple-system, "SF Pro Text", "Segoe UI", "Helvetica Neue",
+    Helvetica, Arial, sans-serif;
+  --font-mono: "SF Mono", "Cascadia Mono", "IBM Plex Mono", ui-monospace,
+    Menlo, monospace;
+}
+
+html {
+  background: var(--color-paper);
+  color: var(--color-ink);
+  -webkit-font-smoothing: antialiased;
+}
+
+::selection {
+  background: #dbe3f2;
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-signal);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
