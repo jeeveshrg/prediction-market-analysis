@@ -59,10 +59,17 @@ This repository also includes a research-only analytics layer under `forecastlab
 Run the V1 pipelines without downloading the full dataset:
 
 ```bash
+uv sync --group dev
 uv run python forecastlab/analysis/kalshi_calibration.py --sample
 uv run python forecastlab/analysis/kalshi_volatility.py --sample
 uv run python forecastlab/analysis/polymarket_profile.py --sample
 uv run python forecastlab/analysis/exchange_comparison.py --sample
+```
+
+Every script also accepts `--data-root PATH` and `--output-dir PATH`. For example:
+
+```bash
+uv run python forecastlab/analysis/kalshi_volatility.py --sample --output-dir /tmp/forecastlab-outputs
 ```
 
 Outputs are written to `forecastlab/outputs/`, with compact frontend JSON in `forecastlab/frontend_data/`. See `forecastlab/README.md` for real-data commands and limitations.

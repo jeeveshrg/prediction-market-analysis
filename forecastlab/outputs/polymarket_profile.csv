@@ -1,10 +1,23 @@
 metric,value,notes
 market_count,3.0,Rows in Polymarket markets data.
 closed_count,2.0,"Closed markets, not necessarily resolved."
-open_or_active_count,1.0,Rows not marked closed.
-total_volume,452000.0,Sum of available volume field.
-median_volume,120000.0,Median available volume field.
-median_liquidity,18000.0,Median current liquidity field.
-resolved_price_encoded_count,2.0,Binary outcome_prices rows with one side near 1 and the other near 0.
-unresolved_price_encoded_count,1.0,Rows with parseable binary outcome prices that do not encode terminal resolution.
+not_closed_count,1.0,Rows explicitly marked not closed; null/invalid status is excluded.
+active_count,1.0,Rows marked active.
+volume_total,452000.0,"Native volume field, generally USD."
+volume_available_count,3.0,Non-null numeric rows.
+volume_min,82000.0,Native Polymarket volume units (generally USD).
+volume_p25,101000.0,Native Polymarket volume units (generally USD).
+volume_median,120000.0,Native Polymarket volume units (generally USD).
+volume_p75,185000.0,Native Polymarket volume units (generally USD).
+volume_max,250000.0,Native Polymarket volume units (generally USD).
+liquidity_available_count,3.0,Non-null numeric rows.
+liquidity_min,9000.0,Native current liquidity units.
+liquidity_p25,13500.0,Native current liquidity units.
+liquidity_median,18000.0,Native current liquidity units.
+liquidity_p75,31000.0,Native current liquidity units.
+liquidity_max,44000.0,Native current liquidity units.
+outcomes_available_count,3.0,Rows with a parseable outcomes array.
+binary_outcomes_count,3.0,Rows with exactly two encoded outcomes.
+inferred_resolved_count,2.0,"Closed rows with terminal-looking binary prices; inferred, not authoritative resolution."
+inferred_unresolved_count,1.0,Rows with parseable binary prices that do not look terminal.
 invalid_outcome_price_count,0.0,Rows where outcome_prices cannot be parsed as a binary price array.

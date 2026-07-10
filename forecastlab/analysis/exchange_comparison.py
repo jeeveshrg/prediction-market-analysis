@@ -16,10 +16,10 @@ import pandas as pd
 if __package__ in (None, ""):
     sys.path.append(str(Path(__file__).resolve().parents[2]))
 
-from forecastlab.analysis.data_paths import parquet_files, resolve_paths
-from forecastlab.analysis.export import dataframe_records, write_csv, write_json
-from forecastlab.analysis.metrics import encoded_resolution_status
-from forecastlab.analysis.validation import ForecastLabDataError, require_files
+from forecastlab.utils.data_paths import duckdb_parquet_source, parquet_files, resolve_paths
+from forecastlab.utils.export import dataframe_records, write_csv, write_json
+from forecastlab.utils.metrics import encoded_resolution_status
+from forecastlab.utils.validation import ForecastLabDataError, boolean_series, emit_warnings, require_files
 
 
 def sample_data() -> tuple[pd.DataFrame, pd.DataFrame]:
@@ -70,11 +70,11 @@ def load_markets(data_root: str | Path, sample: bool) -> tuple[pd.DataFrame, pd.
     paths = resolve_paths(data_root)
     kalshi_files = parquet_files(paths.kalshi_markets)
     polymarket_files = parquet_files(paths.polymarket_markets)
-    require_files(kalshi_files, "Kalshi markets", sample)
-    require_files(polymarket_files, "Polymarket markets", sample)
+    require_files(kalshi_files, "Kalshi markets")
+    require_files(polymarket_files, "Polymarket markets")
     con = duckdb.connect()
-    kalshi = con.execute(f"SELECT * FROM '{paths.kalshi_markets}/*.parquet'").df()
-    polymarket = con.execute(f"SELECT * FROM '{paths.polymarket_markets}/*.parquet'").df()
+    kalshi = con.execute(f"SELECT * FROM {duckdb_parquet_source(kalshi_files)}").df()
+    polymarket = con.execute(f"SELECT * FROM {duckdb_parquet_source(polymarket_files)}").df()
     return kalshi, polymarket
 
 
@@ -84,8 +84,8 @@ def _metric_rows(kalshi: pd.DataFrame, polymarket: pd.DataFrame) -> list[dict[st
             "metric": "market_count",
             "kalshi": int(len(kalshi)),
             "polymarket": int(len(polymarket)),
-            "comparison_validity": "directional",
-            "notes": "Counts use market-row definitions native to each dataset.",
+            "comparison_validity": "limited",
+            "notes": "Shared count metric, but market-row definitions and coverage differ.",
         }
     ]
     if "volume" in kalshi.columns and "volume" in polymarket.columns:
@@ -94,7 +94,7 @@ def _metric_rows(kalshi: pd.DataFrame, polymarket: pd.DataFrame) -> list[dict[st
                 "metric": "total_native_volume",
                 "kalshi": float(pd.to_numeric(kalshi["volume"], errors="coerce").sum()),
                 "polymarket": float(pd.to_numeric(polymarket["volume"], errors="coerce").sum()),
-                "comparison_validity": "limited",
+                "comparison_validity": "invalid",
                 "notes": "Kalshi volume is contracts; Polymarket volume is generally USD. Do not compare as equal units.",
             }
         )
@@ -103,24 +103,24 @@ def _metric_rows(kalshi: pd.DataFrame, polymarket: pd.DataFrame) -> list[dict[st
                 "metric": "median_native_volume",
                 "kalshi": float(pd.to_numeric(kalshi["volume"], errors="coerce").median()),
                 "polymarket": float(pd.to_numeric(polymarket["volume"], errors="coerce").median()),
-                "comparison_validity": "limited",
-                "notes": "Distribution shape is useful; absolute units differ.",
+                "comparison_validity": "invalid",
+                "notes": "Native units differ, so neither absolute values nor distribution levels are directly comparable.",
             }
         )
     if "status" in kalshi.columns and "closed" in polymarket.columns:
-        kalshi_finalized = int((kalshi["status"] == "finalized").sum())
-        polymarket_closed = int(polymarket["closed"].fillna(False).astype(bool).sum())
+        kalshi_finalized = int(kalshi["status"].astype("string").str.lower().eq("finalized").sum())
+        polymarket_closed = int(boolean_series(polymarket["closed"]).eq(True).sum())
         rows.append(
             {
                 "metric": "closed_or_finalized_count",
                 "kalshi": kalshi_finalized,
                 "polymarket": polymarket_closed,
-                "comparison_validity": "limited",
+                "comparison_validity": "invalid",
                 "notes": "Kalshi finalized is closer to resolution; Polymarket closed may not prove resolved outcome encoding.",
             }
         )
     if "result" in kalshi.columns and "outcome_prices" in polymarket.columns:
-        kalshi_resolved = int(kalshi["result"].isin(["yes", "no"]).sum())
+        kalshi_resolved = int(kalshi["result"].astype("string").str.lower().isin(["yes", "no"]).sum())
         polymarket_price_resolved = int(
             (polymarket["outcome_prices"].map(encoded_resolution_status) == "resolved").sum()
         )
@@ -129,7 +129,7 @@ def _metric_rows(kalshi: pd.DataFrame, polymarket: pd.DataFrame) -> list[dict[st
                 "metric": "resolved_outcome_encoded_count",
                 "kalshi": kalshi_resolved,
                 "polymarket": polymarket_price_resolved,
-                "comparison_validity": "directional",
+                "comparison_validity": "invalid",
                 "notes": "Kalshi uses explicit yes/no result; Polymarket count is inferred from terminal-looking outcome_prices.",
             }
         )
@@ -150,15 +150,32 @@ def compute_comparison(kalshi: pd.DataFrame, polymarket: pd.DataFrame) -> tuple[
             "Do not infer forecast quality from raw market counts.",
             "Calibration comparisons require comparable resolved outcome mappings and probability snapshots.",
         ],
+        "unsupported_metrics": [
+            {
+                "metric": "cross_exchange_calibration",
+                "status": "unavailable",
+                "reason": "Comparable probability snapshots and resolved-outcome mappings are not available for both exchanges.",
+            },
+            {
+                "metric": "cross_exchange_volatility",
+                "status": "unavailable",
+                "reason": "Comparable price series, timestamp coverage, and normalization rules are not yet validated for both exchanges.",
+            },
+        ],
     }
     return table, payload
 
 
-def run(data_root: str | Path = "data", sample: bool = False) -> dict[str, Path]:
+def run(
+    data_root: str | Path = "data",
+    sample: bool = False,
+    output_dir: str | Path | None = None,
+) -> dict[str, Path]:
     """Run ExchangeLens comparison and export compact artifacts."""
-    paths = resolve_paths(data_root)
+    paths = resolve_paths(data_root, output_dir)
     table, payload = compute_comparison(*load_markets(data_root, sample))
     payload["sample_mode"] = sample
+    emit_warnings(payload["fairness_warnings"])
     return {
         "csv": write_csv(table, paths.outputs / "exchange_comparison_summary.csv"),
         "json": write_json(payload, paths.outputs / "exchange_comparison_summary.json"),
@@ -170,10 +187,11 @@ def main() -> None:
     """CLI entrypoint."""
     parser = argparse.ArgumentParser(description="Compute ExchangeLens comparison outputs.")
     parser.add_argument("--data-root", default="data", help="Dataset root, default: data")
+    parser.add_argument("--output-dir", help="Analysis artifact directory, default: forecastlab/outputs")
     parser.add_argument("--sample", action="store_true", help="Run against small mock data.")
     args = parser.parse_args()
     try:
-        outputs = run(args.data_root, args.sample)
+        outputs = run(args.data_root, args.sample, args.output_dir)
     except ForecastLabDataError as exc:
         raise SystemExit(f"ForecastLab data error: {exc}") from exc
     for label, path in outputs.items():

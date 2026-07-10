@@ -51,13 +51,18 @@
       "mean_probability": 81.0
     }
   ],
+  "duplicate_trades_removed": 0,
+  "excluded_conflicting_resolution_markets": 0,
   "expected_calibration_error": 38.88,
+  "joined_markets": 4,
   "joined_trades": 8,
   "market": "kalshi",
+  "observation_unit": "trade_execution",
   "resolved_markets": 4,
   "sample_mode": true,
   "warnings": [
-    "Uses trade yes_price as the probability signal; quote snapshots would measure displayed market confidence differently.",
+    "Uses trade executions as probability observations; quote snapshots are not available in the documented dataset.",
+    "Calibration is execution-weighted, so active markets contribute more observations than quiet markets.",
     "Trades without a finalized yes/no outcome are excluded."
   ]
 }

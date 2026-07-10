@@ -1,6 +1,8 @@
 {
   "market": "kalshi",
   "markets_analyzed": 3,
+  "markets_with_fewer_than_two_observations": 0,
+  "price_unit": "cents",
   "sample_mode": true,
   "top_movers": [
     {
@@ -45,7 +47,7 @@
   ],
   "trade_observations": 8,
   "warnings": [
-    "Volatility is computed from observed trade prices, not full quote-book snapshots.",
-    "Sparse markets may show low volatility because they have few observed trades."
+    "Volatility uses observed trade prices, not full quote-book snapshots.",
+    "Price-change volatility is not normalized for uneven time gaps between trades."
   ]
 }

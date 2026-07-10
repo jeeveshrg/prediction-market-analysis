@@ -1,60 +1,63 @@
 # Codex Blindspot Pass
 
-This implementation pass assumes the product experience is already defined and focuses on offline data work, compact exports, and honest comparison boundaries.
+This pass is based on `docs/SCHEMAS.md`, the indexer dataclasses, storage code, existing analyses, tests, and dependency configuration. No full dataset is present in the repository checkout.
 
-## Files and Schemas to Inspect First
+## 1. Design-spec assumptions that may be wrong
 
-- `docs/SCHEMAS.md` for Kalshi and Polymarket parquet column contracts.
-- `src/analysis/kalshi/*` for existing Kalshi analysis patterns.
-- `src/analysis/polymarket/*` for existing Polymarket parsing and resolution inference.
-- `src/common/analysis.py` for current output conventions.
-- `pyproject.toml` and `Makefile` for dependency and quality-check commands.
+- There is no documented quote-snapshot table. Kalshi time series come from executions, so “market probability” means observed trade `yes_price`, not the displayed midpoint or closing quote.
+- Polymarket has no authoritative result column in the documented market parquet. A terminal-looking price pair can support an inference, not a verified resolution claim.
+- “Closed,” “finalized,” and “resolved” are different states. They must not be merged into a single status without qualification.
+- Exchange volume units differ: Kalshi records contracts; Polymarket records a native volume value documented as USD.
+- Category is absent from the documented Polymarket schema.
 
-## Data Assumptions That May Be Wrong
+## 2. Kalshi columns actually available
 
-- Kalshi `yes_price` may not be present in every price-like dataset if a future snapshot table is used instead of trades.
-- Polymarket `closed=true` is not guaranteed to mean a clean binary outcome is encoded.
-- Polymarket `outcome_prices` can be missing, malformed, multi-outcome, or non-terminal.
-- Kalshi volume and Polymarket volume do not necessarily use the same units.
-- Categories may be absent or named differently across exchanges.
+Markets document `ticker`, `event_ticker`, `market_type`, titles/subtitles, `status`, bid/ask fields, `last_price`, `volume`, `volume_24h`, `open_interest`, `result`, lifecycle timestamps, and `_fetched_at`. Trades document `trade_id`, `ticker`, `count`, `yes_price`, `no_price`, `taker_side`, `created_time`, and `_fetched_at`.
 
-## Joins That May Fail
+The indexer converts current dollar-string API fields to integer cents and fixed-point count strings to integers. Older parquet chunks may still drift, so V1 validates names and parses numeric values defensively.
 
-- Kalshi trades to markets on `ticker` when ticker formats drift or markets are not finalized.
-- Polymarket trades to markets when token IDs, condition IDs, or legacy FPMM addresses are not available in the same export.
-- Cross-exchange joins by category or topic because naming is not standardized.
+## 3. Polymarket columns actually available
 
-## Columns That May Be Missing or Inconsistent
+Markets document `id`, `condition_id`, `question`, `slug`, JSON-encoded `outcomes`, `outcome_prices`, and `clob_token_ids`, plus `volume`, `liquidity`, `active`, `closed`, lifecycle timestamps, optional `market_maker_address`, and `_fetched_at`. CTF trades are blockchain fills with asset IDs and raw amounts; they do not directly contain a normalized probability or market ID. Legacy FPMM trades use a different schema.
 
-- Kalshi: `result`, `status`, `yes_price`, `created_time`, `volume`, `open_interest`.
-- Polymarket: `outcome_prices`, `volume`, `liquidity`, `closed`, `active`, `category`.
-- Timestamp columns may mix strings, timezone-aware datetimes, and nulls.
+## 4. Metrics valid for both exchanges
 
-## What to Validate Before Analysis
+- Market-row count is available for both, but only as a limited coverage comparison because exchange market definitions differ.
+- Native volume summaries can be reported side by side, but the values are explicitly invalid for direct comparison because units differ.
+- Status and inferred outcome-encoding counts can be displayed side by side only as structurally different fields, not as equivalent performance metrics.
 
-- Required parquet files exist before real-data mode runs.
-- Required columns exist before calculations.
-- Price values parse to numeric values and fall within expected probability ranges.
-- Resolution states are explicit or documented as inferred.
-- Comparisons state unit and semantic differences.
+## 5. Metrics valid only for Kalshi in V1
 
-## Output Tables Needed Before Frontend
+- Trade-execution calibration joined directly by `ticker` to explicit finalized `yes`/`no` results.
+- Brier score and ECE for those joined execution observations.
+- Execution-price movement and price-change volatility from `yes_price` and `created_time`.
 
-- `calibration_summary.json` for reliability curve, Brier score, ECE, and bucket counts.
-- `volatility_summary.json` for top movers and sparse-market warnings.
-- `dataset_profile.json` for Polymarket schema-aware profile metrics.
-- `exchange_comparison_summary.json` for fair cross-exchange metrics and warnings.
+Existing upstream code shows that Polymarket calibration is possible only after building token-resolution mappings and handling CTF/FPMM structures. That broader methodology is deliberately outside this V1 comparison.
 
-## What Can Be Built Without Full Data
+## 6. Joins that may fail
 
-- CLI shape, validation, sample fixtures, output contracts, report templates, and frontend JSON consumers.
-- Visual QA against representative sample summaries.
-- Methodology and caveat copy.
+- Kalshi trades are excluded when their ticker is missing from market metadata, not finalized, unresolved, or has conflicting result rows.
+- Duplicate `trade_id` rows can double-weight calibration unless removed.
+- Polymarket CTF trades require outcome token IDs; legacy trades require FPMM addresses and collateral metadata. IDs may be absent, malformed, or span incompatible eras.
+- Categories and topics have no validated cross-exchange taxonomy, so V1 performs no category join.
 
-## What Should Be Mocked for Early UI
+## 7. Outcome-resolution fields available
 
-- Calibration buckets with visible count differences.
-- Volatility movers with sparse-market warnings.
-- Cross-exchange comparison rows with validity labels.
-- Empty/loading/error states for missing data and unsupported metrics.
+Kalshi provides explicit market `result` plus `status`; V1 accepts only finalized `yes`/`no`. Polymarket provides `closed` and `outcome_prices`; V1 calls a closed binary pair near `[1, 0]` or `[0, 1]` “inferred resolved” and retains an explicit warning that this is not authoritative.
 
+## 8. What cannot be measured honestly yet
+
+- Cross-exchange calibration or forecast-quality rankings.
+- Cross-exchange volatility without equivalent price series and time normalization.
+- Displayed-quote calibration, spreads, depth, or order-book liquidity from the documented data.
+- Polymarket category distribution when `category` is absent.
+- Causal explanations for price movement or participant skill.
+- Dataset freshness or completeness without a downloaded dataset and collection manifest.
+
+## 9. What runs without the full dataset
+
+All four CLIs run with deterministic `--sample` fixtures. Metrics, validation, strict CSV/JSON export, reliability plotting, frontend contracts, warnings, and failure states can all be tested without the 36 GiB archive.
+
+## 10. What is mocked or sample-generated
+
+Sample Kalshi markets, outcomes, executions, and price paths are synthetic. Sample Polymarket market metadata, volume/liquidity, and terminal-looking outcome prices are synthetic. Sample outputs are labeled `sample_mode: true` and must not be presented as empirical findings.

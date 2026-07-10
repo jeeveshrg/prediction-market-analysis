@@ -6,35 +6,35 @@
   ],
   "metrics": [
     {
-      "comparison_validity": "directional",
+      "comparison_validity": "limited",
       "kalshi": 3.0,
       "metric": "market_count",
-      "notes": "Counts use market-row definitions native to each dataset.",
+      "notes": "Shared count metric, but market-row definitions and coverage differ.",
       "polymarket": 3.0
     },
     {
-      "comparison_validity": "limited",
+      "comparison_validity": "invalid",
       "kalshi": 47000.0,
       "metric": "total_native_volume",
       "notes": "Kalshi volume is contracts; Polymarket volume is generally USD. Do not compare as equal units.",
       "polymarket": 279000.0
     },
     {
-      "comparison_validity": "limited",
+      "comparison_validity": "invalid",
       "kalshi": 15000.0,
       "metric": "median_native_volume",
-      "notes": "Distribution shape is useful; absolute units differ.",
+      "notes": "Native units differ, so neither absolute values nor distribution levels are directly comparable.",
       "polymarket": 88000.0
     },
     {
-      "comparison_validity": "limited",
+      "comparison_validity": "invalid",
       "kalshi": 2.0,
       "metric": "closed_or_finalized_count",
       "notes": "Kalshi finalized is closer to resolution; Polymarket closed may not prove resolved outcome encoding.",
       "polymarket": 2.0
     },
     {
-      "comparison_validity": "directional",
+      "comparison_validity": "invalid",
       "kalshi": 2.0,
       "metric": "resolved_outcome_encoded_count",
       "notes": "Kalshi uses explicit yes/no result; Polymarket count is inferred from terminal-looking outcome_prices.",
@@ -42,5 +42,17 @@
     }
   ],
   "project": "ExchangeLens",
-  "sample_mode": true
+  "sample_mode": true,
+  "unsupported_metrics": [
+    {
+      "metric": "cross_exchange_calibration",
+      "reason": "Comparable probability snapshots and resolved-outcome mappings are not available for both exchanges.",
+      "status": "unavailable"
+    },
+    {
+      "metric": "cross_exchange_volatility",
+      "reason": "Comparable price series, timestamp coverage, and normalization rules are not yet validated for both exchanges.",
+      "status": "unavailable"
+    }
+  ]
 }

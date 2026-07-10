@@ -1,0 +1,130 @@
+{
+  "columns_detected": [
+    "id",
+    "volume",
+    "liquidity",
+    "active",
+    "closed",
+    "outcomes",
+    "outcome_prices"
+  ],
+  "market": "polymarket",
+  "metrics": [
+    {
+      "metric": "market_count",
+      "notes": "Rows in Polymarket markets data.",
+      "value": 3.0
+    },
+    {
+      "metric": "closed_count",
+      "notes": "Closed markets, not necessarily resolved.",
+      "value": 2.0
+    },
+    {
+      "metric": "not_closed_count",
+      "notes": "Rows explicitly marked not closed; null/invalid status is excluded.",
+      "value": 1.0
+    },
+    {
+      "metric": "active_count",
+      "notes": "Rows marked active.",
+      "value": 1.0
+    },
+    {
+      "metric": "volume_total",
+      "notes": "Native volume field, generally USD.",
+      "value": 452000.0
+    },
+    {
+      "metric": "volume_available_count",
+      "notes": "Non-null numeric rows.",
+      "value": 3.0
+    },
+    {
+      "metric": "volume_min",
+      "notes": "Native Polymarket volume units (generally USD).",
+      "value": 82000.0
+    },
+    {
+      "metric": "volume_p25",
+      "notes": "Native Polymarket volume units (generally USD).",
+      "value": 101000.0
+    },
+    {
+      "metric": "volume_median",
+      "notes": "Native Polymarket volume units (generally USD).",
+      "value": 120000.0
+    },
+    {
+      "metric": "volume_p75",
+      "notes": "Native Polymarket volume units (generally USD).",
+      "value": 185000.0
+    },
+    {
+      "metric": "volume_max",
+      "notes": "Native Polymarket volume units (generally USD).",
+      "value": 250000.0
+    },
+    {
+      "metric": "liquidity_available_count",
+      "notes": "Non-null numeric rows.",
+      "value": 3.0
+    },
+    {
+      "metric": "liquidity_min",
+      "notes": "Native current liquidity units.",
+      "value": 9000.0
+    },
+    {
+      "metric": "liquidity_p25",
+      "notes": "Native current liquidity units.",
+      "value": 13500.0
+    },
+    {
+      "metric": "liquidity_median",
+      "notes": "Native current liquidity units.",
+      "value": 18000.0
+    },
+    {
+      "metric": "liquidity_p75",
+      "notes": "Native current liquidity units.",
+      "value": 31000.0
+    },
+    {
+      "metric": "liquidity_max",
+      "notes": "Native current liquidity units.",
+      "value": 44000.0
+    },
+    {
+      "metric": "outcomes_available_count",
+      "notes": "Rows with a parseable outcomes array.",
+      "value": 3.0
+    },
+    {
+      "metric": "binary_outcomes_count",
+      "notes": "Rows with exactly two encoded outcomes.",
+      "value": 3.0
+    },
+    {
+      "metric": "inferred_resolved_count",
+      "notes": "Closed rows with terminal-looking binary prices; inferred, not authoritative resolution.",
+      "value": 2.0
+    },
+    {
+      "metric": "inferred_unresolved_count",
+      "notes": "Rows with parseable binary prices that do not look terminal.",
+      "value": 1.0
+    },
+    {
+      "metric": "invalid_outcome_price_count",
+      "notes": "Rows where outcome_prices cannot be parsed as a binary price array.",
+      "value": 0.0
+    }
+  ],
+  "sample_mode": true,
+  "warnings": [
+    "Polymarket market rows use the exchange's native market definition.",
+    "Resolution is inferred from `closed` and terminal-looking `outcome_prices`; no result field exists.",
+    "Category distribution was skipped because the documented market schema has no `category` column."
+  ]
+}
